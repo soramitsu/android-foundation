@@ -19,6 +19,7 @@ fun maybeWrapQuotes(s: String): String {
 }
 
 plugins {
+    alias(libs.plugins.compose.compiler)
     id("maven-publish")
     id("com.android.library")
     id("org.jetbrains.kotlin.android")
@@ -64,9 +65,6 @@ android {
         compose = true
     }
 
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
-    }
     packaging {
         resources {
             excludes += listOf(

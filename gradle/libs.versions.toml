@@ -1,6 +1,6 @@
 [versions]
 agp = "8.7.2"
-kotlin = "1.9.24"
+kotlin = "2.4.21"
 junit = "4.13.2"
 coretest = "2.2.0"
 androidx-test-ext-junit = "1.1.5"
@@ -51,6 +51,7 @@ tests-junit = { group = "junit", name = "junit", version.ref = "junit" }
 tests-archcore = { group = "androidx.arch.core", name = "core-testing", version.ref = "coretest" }
 
 [plugins]
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidLibrary = { id = "com.android.library", version.ref = "agp" }
 kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
