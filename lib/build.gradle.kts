@@ -99,7 +99,6 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
 
     implementation(libs.tests.junit)
-    implementation(libs.tests.mockk)
     implementation(libs.tests.mockitoKotlin)
 }
 
