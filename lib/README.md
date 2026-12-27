@@ -11,5 +11,13 @@ still support devices running API 26 and later.
 From the repository root, run the following checks with the Gradle wrapper.
 
 ```sh
-./gradlew lintDebug test :lib:assembleRelease :app:assembleDebug :app:assembleRelease
+./gradlew --warning-mode all lintDebug test :lib:assembleRelease :app:assembleDebug :app:assembleRelease
 ```
+
+## Reading fragment arguments
+
+Kotlin callers can use `fragment.requireParcelable<Intent>("route")`.
+When the argument type is a generic parameter, pass its class to
+`fragment.requireParcelable("route", type)`. Java callers can use
+`FragmentUtilsKt.requireParcelable(fragment, "route", Intent.class)`.
+The original two-argument JVM method remains available to compiled clients.

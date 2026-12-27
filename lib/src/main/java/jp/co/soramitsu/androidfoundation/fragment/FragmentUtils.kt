@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.DimenRes
+import androidx.core.os.BundleCompat
 import androidx.core.view.SoftwareKeyboardControllerCompat
 import androidx.fragment.app.Fragment
 
@@ -83,9 +84,17 @@ fun Fragment.dp2px(dp: Int): Int = TypedValue.applyDimension(
 fun Fragment.dpRes2px(@DimenRes res: Int): Int =
     requireContext().resources.getDimensionPixelSize(res)
 
-fun <T : Parcelable> Fragment.requireParcelable(key: String): T {
-    return requireNotNull(requireArguments().getParcelable(key)) { "Argument [$key] not found" }
-}
+@JvmName("requireTypedParcelable")
+inline fun <reified T : Parcelable> Fragment.requireParcelable(key: String): T =
+    requireParcelable(key, T::class.java)
+
+fun <T : Parcelable> Fragment.requireParcelable(key: String, type: Class<T>): T =
+    requireNotNull(BundleCompat.getParcelable(requireArguments(), key, type)) { "Argument [$key] not found" }
+
+// Keep the original JVM entry point for callers compiled before the typed overload.
+@JvmName("requireParcelable")
+internal fun Fragment.requireParcelableLegacy(key: String): Parcelable =
+    requireParcelable(key, Parcelable::class.java)
 
 fun Fragment.hideSoftKeyboard() {
     requireActivity().hideSoftKeyboard()
