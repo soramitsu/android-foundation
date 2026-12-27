@@ -1,8 +1,6 @@
 import java.io.FileInputStream
 import java.util.Properties
 
-@Suppress("DSL_SCOPE_VIOLATION") // TODO: Remove once KTIJ-19369 is fixed
-
 fun secret(name: String): String? {
     val fileProperties = File(rootProject.projectDir.absolutePath, "local.properties")
     val pr =
@@ -19,11 +17,10 @@ fun maybeWrapQuotes(s: String): String {
 }
 
 plugins {
-    alias(libs.plugins.compose.compiler)
     id("maven-publish")
-    id("com.android.library")
-    id("org.jetbrains.kotlin.android")
-    kotlin("plugin.serialization")
+    alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.serialization)
 }
 
 kotlin {
@@ -32,7 +29,11 @@ kotlin {
 
 android {
     namespace = "jp.co.soramitsu.androidfoundation"
-    compileSdk = 34
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         minSdk = 26
@@ -59,9 +60,10 @@ android {
     }
 
     testOptions {
-        targetSdk = 34
+        targetSdk = 37
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 
@@ -80,6 +82,7 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.lifecycle.runtime.ktx)
     implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.activity.compose)
     implementation(libs.material)
     implementation(libs.compose.navigation)
@@ -96,7 +99,7 @@ dependencies {
     implementation(libs.coroutine.core)
     implementation(libs.coroutine.test)
     implementation(libs.kotlinx.serialization)
-    implementation(libs.hilt.navigation.compose)
+    implementation(libs.hilt.lifecycle.viewmodel.compose)
 
     implementation(libs.tests.junit)
     implementation(libs.tests.mockitoKotlin)

@@ -1,17 +1,19 @@
 package jp.co.soramitsu.androidfoundation.fragment
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.os.Bundle
 import android.os.Parcelable
 import android.util.TypedValue
 import android.view.View
-import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.DimenRes
+import androidx.core.view.SoftwareKeyboardControllerCompat
 import androidx.fragment.app.Fragment
 
 fun Fragment.onBackPressed(block: () -> Unit) {
@@ -94,18 +96,14 @@ fun Fragment.openSoftKeyboard(view: View) {
 }
 
 fun Context.hideSoftKeyboard() {
-    val inputMethodManager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-    inputMethodManager.toggleSoftInput(
-        InputMethodManager.SHOW_IMPLICIT,
-        0,
-    )
+    val activity = generateSequence(this) { (it as? ContextWrapper)?.baseContext }
+        .filterIsInstance<Activity>()
+        .firstOrNull() ?: return
+    SoftwareKeyboardControllerCompat(activity.currentFocus ?: activity.window.decorView).hide()
 }
 
 fun Context.openSoftKeyboard(view: View) {
-    val inputMethodManager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-    view.requestFocus()
-    inputMethodManager.toggleSoftInput(
-        InputMethodManager.SHOW_IMPLICIT,
-        0,
-    )
+    if (view.requestFocus()) {
+        SoftwareKeyboardControllerCompat(view).show()
+    }
 }

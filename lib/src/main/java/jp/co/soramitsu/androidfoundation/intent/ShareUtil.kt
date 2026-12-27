@@ -55,11 +55,8 @@ object ShareUtil {
 
     fun sendEmail(context: Context, targetEmail: String, title: String) {
         val emailIntent =
-            Intent(Intent.ACTION_SENDTO).apply {
-                putExtra(Intent.EXTRA_EMAIL, targetEmail)
-                type = "message/rfc822"
-                data = Uri.parse("mailto:$targetEmail")
-            }
+            Intent(Intent.ACTION_SENDTO, Uri.fromParts("mailto", targetEmail, null))
+                .putExtra(Intent.EXTRA_EMAIL, arrayOf(targetEmail))
         context.startActivity(Intent.createChooser(emailIntent, title))
     }
 }

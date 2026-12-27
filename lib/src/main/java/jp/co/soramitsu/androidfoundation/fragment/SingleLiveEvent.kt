@@ -1,7 +1,6 @@
 package jp.co.soramitsu.androidfoundation.fragment
 
 import androidx.annotation.MainThread
-import androidx.annotation.Nullable
 import androidx.annotation.UiThread
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
@@ -38,7 +37,7 @@ class SingleLiveEvent<T> : MutableLiveData<T> {
     }
 
     @MainThread
-    override fun setValue(@Nullable t: T?) {
+    override fun setValue(t: T?) {
         mPending.set(true)
         super.setValue(t)
     }
