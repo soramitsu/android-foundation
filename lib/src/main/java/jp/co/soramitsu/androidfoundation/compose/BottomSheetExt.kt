@@ -9,9 +9,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetDefaults
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,20 +53,13 @@ private fun BottomSheetWrapper(
     content: @Composable (() -> Unit) -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val modalBottomSheetState =
-        rememberModalBottomSheetState(
-            skipPartiallyExpanded = false,
-            confirmValueChange = { _: SheetValue ->
-                true
-            },
-        )
+    val modalBottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     var isSheetOpened by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         modifier = Modifier.fillMaxHeight(),
         onDismissRequest = { coroutineScope.launch { modalBottomSheetState.hide() } },
         sheetState = modalBottomSheetState,
-        properties = ModalBottomSheetDefaults.properties(),
         dragHandle = {
             Box(
                 modifier =

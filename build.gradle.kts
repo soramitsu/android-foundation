@@ -1,12 +1,19 @@
+buildscript {
+    dependencies {
+        // Use the same Kotlin compiler as the Compose and serialization plugins.
+        classpath(libs.kotlin.gradle.plugin)
+    }
+}
+
 plugins {
     alias(libs.plugins.androidApplication) apply false
     alias(libs.plugins.androidLibrary) apply false
-    alias(libs.plugins.kotlinAndroid) apply false
+    alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.serialization) apply false
-    id("org.sonarqube") version "4.4.1.3373"
+    id("org.sonarqube") version "7.6.0.18749"
 }
 
-val ktlint by configurations.creating
+val ktlint = configurations.create("ktlint")
 
 dependencies {
     ktlint("com.pinterest.ktlint:ktlint-cli:1.0.1") {

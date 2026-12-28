@@ -141,17 +141,11 @@ fun BigDecimal.divideBy(
     scale: Int? = null,
     defaultScale: Int = DEFAULT_SCALE_BIG_DECIMAL,
 ): BigDecimal {
-    return if (scale == null) {
-        val maxScale = kotlin.math.max(this.scale(), divisor.scale()).coerceAtMost(defaultScale)
-
-        if (maxScale != 0) {
-            this.divide(divisor, maxScale, RoundingMode.HALF_EVEN)
-        } else {
-            this.divide(divisor, defaultScale, RoundingMode.HALF_EVEN)
-        }
-    } else {
-        this.divide(divisor, scale, RoundingMode.HALF_EVEN)
-    }
+    // stripTrailingZeros() can give whole numbers a negative scale, as in 1E+2.
+    // Only a positive operand scale specifies fractional precision.
+    val operandScale = maxOf(this.scale(), divisor.scale())
+    val resultScale = scale ?: if (operandScale > 0) minOf(operandScale, defaultScale) else defaultScale
+    return divide(divisor, resultScale, RoundingMode.HALF_EVEN)
 }
 
 fun BigDecimal.safeDivide(divisor: BigDecimal, scale: Int? = null): BigDecimal {

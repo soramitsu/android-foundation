@@ -6,17 +6,19 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import androidx.core.content.IntentCompat
+import androidx.core.net.toUri
+import androidx.core.os.BundleCompat
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.seconds
 
 fun restartApplication2(ctx: Context) {
-    val launchIntent = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
+    val launchIntent = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName) ?: return
     val pendingStartIntent =
         PendingIntent
-            .getActivity(ctx, 0, launchIntent, PendingIntent.FLAG_UPDATE_CURRENT)
+            .getActivity(ctx, 0, launchIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     val mgr = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     mgr.set(
@@ -28,29 +30,24 @@ fun restartApplication2(ctx: Context) {
 }
 
 fun Context.restartApplication() {
-    val intent = packageManager.getLaunchIntentForPackage(packageName)
-    val componentName = intent?.component
+    val componentName = packageManager.getLaunchIntentForPackage(packageName)?.component ?: return
     val mainIntent = Intent.makeRestartActivityTask(componentName)
     startActivity(mainIntent)
     Runtime.getRuntime().exit(0)
 }
 
 fun <T> Intent.getParcelableCompat(key: String, clazz: Class<T>): T? {
-    return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-        this.setExtrasClassLoader(clazz.classLoader)
-        extras?.getParcelable(key)
-    } else {
-        getParcelableExtra(key, clazz)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        setExtrasClassLoader(clazz.classLoader)
     }
+    return IntentCompat.getParcelableExtra(this, key, clazz)
 }
 
 fun <T> Bundle.getParcelableCompat(key: String, clazz: Class<T>): T? {
-    return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-        this.classLoader = clazz.classLoader
-        getParcelable(key)
-    } else {
-        getParcelable(key, clazz)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        classLoader = clazz.classLoader
     }
+    return BundleCompat.getParcelable(this, key, clazz)
 }
 
 const val APP_TELEGRAM = "org.telegram.messenger"
@@ -84,14 +81,14 @@ fun Context.openGooglePlay(pn: String? = packageName) {
         startActivity(
             Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse("market://details?id=$pn"),
+                "market://details?id=$pn".toUri(),
             ),
         )
     } catch (e: ActivityNotFoundException) {
         startActivity(
             Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse("https://play.google.com/store/apps/details?id=$pn"),
+                "https://play.google.com/store/apps/details?id=$pn".toUri(),
             ),
         )
     }
@@ -104,9 +101,9 @@ fun openSoraTelegramSupportChat(activity: Context?) {
         } ?: false
     val intent =
         if (appAvailable) {
-            Intent(Intent.ACTION_VIEW, Uri.parse("tg://resolve?domain=$SUPPORT_CHAT_ID"))
+            Intent(Intent.ACTION_VIEW, "tg://resolve?domain=$SUPPORT_CHAT_ID".toUri())
         } else {
-            Intent(Intent.ACTION_VIEW, Uri.parse(SUPPORT_CHAT_LINK))
+            Intent(Intent.ACTION_VIEW, SUPPORT_CHAT_LINK.toUri())
         }
     activity?.startActivity(intent)
 }
